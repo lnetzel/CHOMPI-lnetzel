@@ -14,6 +14,7 @@
 #include "MicFilter.h"
 #include "reverb.h"
 #include "RamBuffer.h"
+#include "SampleRecording.h"
 #include "Limiter.h"
 #include "InterpolatedDelayLine.h"
 #include <algorithm>
@@ -531,21 +532,6 @@ namespace daisy
             }
 
 
-            /** voice write */
-            if (record)
-            {
-                for (size_t i = 0; i < size; i++)
-                {
-                    const int16_t inl = f2s16(monitor[0][i]);
-                    const int16_t inr = f2s16(monitor[1][i]);
-
-                    chompi_writer.StereoWrite(inl, inr, false, true);
-                }
-            }
-
-            if(record && chompi_writer.WriteFullLength())
-                StopRecording();
-
             /** main gain control */
             for(size_t i = 0; i < size; i++)
             {
@@ -572,6 +558,15 @@ namespace daisy
                 out[3][i] = lim_line_r_.ProcessComp(out[3][i], pregain, thresh, ratio, makeup);
 
                 output_env_follower.Process((out[0][i] + out[1][i]));
+            }
+
+            /** voice write */
+            if(record)
+            {
+                WriteSampleRecording(chompi_writer, in_source == InputSource::RESAMPLE,
+                                     monitor[0], monitor[1], out, size);
+                if(chompi_writer.WriteFullLength())
+                    StopRecording();
             }
         }
 

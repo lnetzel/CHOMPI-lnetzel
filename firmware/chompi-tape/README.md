@@ -69,8 +69,15 @@ Audio-routing notes:
 - The gain affects loop playback on both the headphone and line outputs.
 - The gain is applied before any post-looper effects, so effect tails may
   briefly remain after muting the loop.
-- Resampling captures the adjusted audible mix, including the loop volume
-  setting.
+- Resampling captures the digital line output after master volume and the final
+  compressor, including the loop volume setting. Master mute records silence;
+  playback passes through the output compressor again. The line output's gain
+  is recorded, so samples can be quieter than before.
+- This digital tap bypasses the cable, analog conversion, AUX input gain and DC
+  blocking involved in a physical line-out-to-AUX loopback. Resample input
+  gain affects the line signal in BOTH monitor mode, but not in HP or SEND/RET
+  mode. The input meter still follows the pre-output headphone mix, not the
+  recorded line level. Microphone, AUX and looper recording are unchanged.
 
 ## NEW in v2.0-lnetzel.1
 - Compatible with Multi-Firmware Launcher
